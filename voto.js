@@ -14,25 +14,23 @@ function keyFor(key){let value=localStorage.getItem(key);if(!uid.test(value||'')
 // Same wording as features/menus/pollModel.js: the link preview is shared by every poll, so the text names the venues.
 function inviteText(names,link){const list=names.map(n=>String(n||'').replace(/\s+/g,' ').trim()).filter(Boolean);return ['Dove mangiamo? Votate qui 👇',...(list.length?[list.map(n=>'• '+n).join('\n')]:[]),link].join('\n\n');}
 function shareURL(){return location.origin+location.pathname+'#'+pollId;}
-// Foto indicativa per tipo di locale, come nell'app.
-// Copertina coerente con il locale: la foto solo quando corrisponde (pizza, aperitivo, colazione, pasta
-// per le cucine italiane); per le altre cucine un simbolo su colore, mai un piatto sbagliato.
 const ART=[[/pesce|seafood|fish|frutti di mare|crudo/,'🐟','#1F6F8B'],[/sushi|giappon|japan|ramen|poke/,'🍣','#2F4B8F'],[/cines|chinese|dim sum/,'🥟','#B3261E'],
   [/indian|curry/,'🍛','#C98A1B'],[/thai|vietnam|asiat|asian|corean|korean/,'🍜','#1F7A4D'],[/messican|mexican|tacos|latin/,'🌮','#D2691E'],[/burger|american|fast food/,'🍔','#8C2F3F'],
   [/kebab|turk|libanes|lebanese|greek|grec|araba|falafel/,'🥙','#7A5C2E'],[/steak|griglia|grill|carne|braceria|bbq/,'🥩','#6B2A2A'],[/gelat|ice cream/,'🍨','#1F9AA8'],
   [/panin|sandwich|piadin|toast|focacc/,'🥪','#B07A20'],[/vegan|vegetar|salad|insalat/,'🥗','#3E8E5A']];
+// Simulatore 28/11: le foto di repertorio erano identiche su ogni locale e sembravano foto vere del posto.
+// Ora un simbolo su colore per ogni tipo di locale, mai una foto che non è di quel locale.
 function coverFor(text){
   const t=key(text);
-  if(/pizz/.test(t))return {photo:'foto-pizza.jpg'};
+  if(/pizz/.test(t))return {emoji:'🍕',color:'#C0462B'};
   for(const [re,emoji,color] of ART)if(re.test(t))return {emoji,color};
-  if(/(caff|colazion|pasticc|bakery|forno|cornett)/.test(t))return {photo:'foto-colazione.jpg'};
-  if(/\b(bar|pub|aperitiv|cocktail|vino|enotec|birr)/.test(t))return {photo:'foto-aperitivo.jpg'};
-  if(/(italian|trattor|osteria|pasta|emilian|roman|toscan|ligur|piemont|lombard|sicil|napolet|pugli|sard|venet|bolognes)/.test(t))return {photo:'foto-tavola.jpg'};
+  if(/(caff|colazion|pasticc|bakery|forno|cornett)/.test(t))return {emoji:'🥐',color:'#A0672E'};
+  if(/\b(bar|pub|aperitiv|cocktail|vino|enotec|birr)/.test(t))return {emoji:'🍸',color:'#6B3FA0'};
+  if(/(italian|trattor|osteria|pasta|emilian|roman|toscan|ligur|piemont|lombard|sicil|napolet|pugli|sard|venet|bolognes)/.test(t))return {emoji:'🍝',color:'#B5651D'};
   return {emoji:'🍽️',color:'#5B4A3F'};
 }
 function coverNode(text){
   const c=coverFor(text);
-  if(c.photo){const img=document.createElement('img');img.className='photo';img.alt='';img.loading='lazy';img.src=c.photo;return img;}
   const d=createNode('div',c.emoji,'photo art');d.style.background=c.color;d.setAttribute('aria-hidden','true');return d;
 }
 // Link alla scheda nella web app: osm-n123 resta com'è, i menù del catalogo diventano menu-<id>.
@@ -48,6 +46,13 @@ function bookingUrl(v){
 }
 function bookingClick(v){fetch(LUME_API+'/rest/v1/rpc/lume_booking_click',{method:'POST',headers:{apikey:LUME_PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify({place_key:String(v.id||'').slice(0,120),place_name:String(v.name||'').slice(0,160),city:cityOf(v).slice(0,120),source:'thefork',surface:'voto'}),keepalive:true}).catch(()=>{});}
 function note(message){el('notice').textContent=message;}
+const APP_STORE='https://apps.apple.com/app/id6766882490';
+// iPhone, iPad e computer vanno all'App Store; Android (nessuna app per ora) alla guida nel browser.
+function appStoreDevice(){const ua=navigator.userAgent||'';return !/Android/i.test(ua);}
+// Eventi anonimi su PostHog UE, stesso id delle visite (index.html): nessun cookie, nessun profilo.
+function track(name,props){try{fetch('https://eu.i.posthog.com/batch/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({api_key:'phc_Apqm5dffp2idn2RTbJcqpBc5L7oAfGtz7EhjZfwnNYGi',batch:[{event:name,distinct_id:localStorage.getItem('mangiu.analytics.id')||'anonimo',
+  properties:{...props,$process_person_profile:false,$lib:'mangiu-sito'}}]})}).catch(()=>{});}catch{}}
 const key=t=>String(t||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 let places=null, place=null, placeVenues=[], activePlace=-1;
 const shards=new Map(), LIMIT=40;
@@ -136,14 +141,18 @@ function render(data){
   });
   el('until').textContent=data.closed?'I risultati restano consultabili per 30 giorni dalla creazione.':'Si chiude il '+new Date(data.endsAt).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
   el('close').hidden=!owner||data.closed;el('cancelClose').hidden=!confirmingClose||data.closed;el('close').textContent=confirmingClose?'Conferma chiusura':'Chiudi la votazione';el('credit').hidden=!data.options.some(v=>/^osm[-:]/.test(v.id));
-  // After voting, a signed poll offers to follow the person who sent it: that is how a vote turns into a friend on Mangiù.
-  const host=data.host&&uid.test(data.host.id||'')?data.host:null;
-  // Dopo il voto, chi non ha creato la votazione vede l'invito a valutare i suoi posti, vicino al locale scelto.
-  const voted=data.myChoice!=null||data.closed;el('join').hidden=!!owner||!voted;
+  // Dopo il voto (o a voto chiuso) chi è arrivato dal link vede Mangiù e un solo pulsante: su iPhone e computer
+  // l'App Store, su Android (app non ancora disponibile) la guida nel browser vicino ai locali votati.
+  const voted=data.myChoice!=null||data.closed, store=appStoreDevice();el('join').hidden=!!owner||!voted;
   const spot=[data.options[data.myChoice],...data.options].find(v=>/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/.test(v?.destination||''));
-  el('rateLink').href='app.html#valuta'+(spot?'/'+spot.destination.split(',').map(n=>(+n).toFixed(5)).join(','):'');
-  el('host').hidden=!host||!!owner||!voted;
-  if(host){el('hostText').textContent='Segui '+host.nome+' su Mangiù: vedrai i posti che prova e le prossime cene che propone.';el('hostLink').href='app.html#profilo/'+host.id;}
+  const get=el('getApp');
+  if(store){get.href=APP_STORE;get.textContent='Scarica Mangiù';get.target='_blank';}
+  else{get.href='app.html#valuta'+(spot?'/'+spot.destination.split(',').map(n=>(+n).toFixed(5)).join(','):'');get.textContent='Apri Mangiù';get.removeAttribute('target');}
+  get.onclick=()=>track('voto_scarica_app',{verso:store?'app_store':'web'});
+  // Un voto firmato propone di seguire chi l'ha mandato: così un voto diventa un amico su Mangiù.
+  const host=data.host&&uid.test(data.host.id||'')?data.host:null;
+  el('hostLink').hidden=!host||!!owner||!voted;
+  if(host){el('hostLink').textContent='Segui '+host.nome+' su Mangiù';el('hostLink').href='app.html#profilo/'+host.id;el('hostLink').onclick=()=>track('voto_segui_host',{});}
   el('whatsapp').href='https://wa.me/?text='+encodeURIComponent(inviteText(data.options.map(v=>[v.name,v.address].filter(Boolean).join(' · ')),shareURL()));
 }
 async function refresh(){
