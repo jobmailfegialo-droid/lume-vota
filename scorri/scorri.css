@@ -1,0 +1,37 @@
+/* Swipe di gruppo: carte grandi come nell'app, arancione Mangiù. */
+:root{--brand:#ee5a34;--ink:#111;--muted:#6b6b6b;--line:#ececec;--soft:#f5f5f3;--green:#1f7a4d;--red:#b3261e}
+*{box-sizing:border-box}
+html{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:#fff;color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;padding:0 16px 28px;overscroll-behavior:none}
+header,main{max-width:460px;margin:auto}
+header{padding:14px 0 6px;display:flex;align-items:center;justify-content:space-between}
+header span{font-size:.82rem;color:var(--muted);font-weight:700}
+.logo{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}.logo em{font-style:normal;color:var(--brand)}
+#bars{display:flex;gap:4px;margin:6px 0 12px}#bars i{flex:1;height:3px;border-radius:2px;background:var(--line)}#bars i.on{background:var(--brand)}
+#stack{position:relative;width:100%;aspect-ratio:3/3.8;touch-action:none;user-select:none}
+.card-s{position:absolute;inset:0;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;font-size:110px;color:#fff;will-change:transform}
+.card-s.back{transform:scale(.95) translateY(10px)}
+.card-s .txt{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.card-s h2{margin:0;font-size:1.7rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.card-s p{margin:6px 0 0;font-size:.95rem;font-weight:600;opacity:.95}
+.stamp{position:absolute;top:24px;padding:2px 12px;border:3px solid;border-radius:10px;font-size:1.7rem;font-weight:900;background:rgba(255,255,255,.92);opacity:0}
+.stamp.yes{left:20px;color:var(--green);transform:rotate(-12deg)}.stamp.no{right:20px;color:var(--red);transform:rotate(12deg)}
+.buttons{display:flex;align-items:center;justify-content:center;gap:28px;margin:18px 0 6px}
+.round{width:66px;height:66px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--red);font-size:1.7rem;font-weight:800;cursor:pointer}
+.round.like{background:var(--brand);border-color:var(--brand);color:#fff}
+#counter{min-width:44px;text-align:center;color:var(--muted);font-weight:700}
+h1{font-size:1.9rem;line-height:1.1;letter-spacing:-.02em;margin:12px 0 4px}h2{font-size:1.1rem;margin:0 0 10px}
+p{line-height:1.45}.meta{color:var(--muted)}
+#rows{list-style:none;padding:0;margin:14px 0}
+#rows li{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:1.02rem}
+#rows li.match{color:var(--brand);font-weight:800}
+#wheel{border:2px solid var(--brand);border-radius:20px;padding:26px 14px;text-align:center;font-size:1.5rem;font-weight:800;min-height:90px;margin:8px 0 10px}
+.card{border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}
+button,.secondary,.primary{display:block;width:100%;text-align:center;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;background:var(--brand);color:#fff;padding:14px 16px;min-height:48px;border-radius:999px;border:1.5px solid var(--brand);text-decoration:none}
+.round{display:inline-flex;align-items:center;justify-content:center;padding:0;width:66px;min-height:66px}
+.round:not(.like){color:var(--red);background:#fff;border-color:var(--line)}
+.secondary{background:#fff;color:var(--ink);border-color:#d6d6d6}
+.actions{display:grid;gap:10px}
+.quiet{background:transparent;color:var(--muted);border:0;font-weight:600;font-size:.9rem;text-decoration:underline}
+#notice{text-align:center;color:var(--muted);font-size:.9rem}#notice:empty{display:none}
+[hidden]{display:none!important}
