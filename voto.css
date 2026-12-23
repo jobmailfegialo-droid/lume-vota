@@ -59,13 +59,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #f0a36b;outline-offset:2p
 #notice:empty{display:none}
 [hidden]{display:none!important}
 
-/* Dopo il voto: Mangiù come una riga di App Store, un solo pulsante. */
-#join{margin:18px 0 8px;padding:16px;border-radius:18px;background:var(--brand-soft);display:grid;gap:10px}
-#join .app{display:flex;align-items:center;gap:12px}
-#join img{flex:none;width:56px;height:56px;border-radius:13px}
-#join h2{font-size:1.1rem;margin:0}
-#join p{margin:2px 0 0;font-size:.9rem;color:var(--muted)}
-#join .primary,#join .secondary{display:block;width:100%}
+/* Dopo il voto */
+#join{margin:18px 0 8px;padding:16px;border-radius:18px;background:var(--brand-soft)}
+#join h2{font-size:1.05rem;margin:0 0 4px}
+#join p{margin:0 0 12px;font-size:.92rem;color:#444}
+#rateLink,#appStore{display:block;text-align:center;font-weight:700;padding:13px 15px;border-radius:999px;text-decoration:none}
+#rateLink{background:var(--brand);color:#fff}
+#appStore{margin-top:8px;background:#fff;color:var(--ink);border:1.5px solid #d6d6d6}
+#host{margin-top:14px;padding-top:12px;border-top:1px solid #e2e2e2}
+#host p{margin:0 0 10px}
+#hostLink{display:block}
 
 /* Creazione dal browser */
 .card{padding:16px;margin:12px 0;background:#fff;border:1.5px solid var(--line);border-radius:18px}
